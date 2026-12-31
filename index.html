@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موشن‌گرافیک مراحل ۹ گانه درس‌پژوهی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #090d1a;
+      --bg-stage: #111933;
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #34d399;
+      --accent-warn: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Vazirmatn', 'Tahoma', 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, #090d1a 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    /* کادر اصلی استیج ویدئو (نسبت 16:9) */
+    .video-wrapper {
+      width: min(96vw, 1140px);
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #0f172a 0%, #172042 55%, #0d152e 100%);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* حالت تمام‌صفحه */
+    .video-wrapper:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+    }
+
+    /* اشکال متحرک پس‌زمینه */
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.28;
+      pointer-events: none;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: var(--accent-1);
+      top: -100px;
+      right: -80px;
+    }
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: var(--accent-2);
+      bottom: -90px;
+      left: -60px;
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 220px;
+      height: 220px;
+      background: var(--accent-3);
+      top: 40%;
+      left: 35%;
+      opacity: 0.14;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -25px) scale(1.12); }
+    }
+
+    /* نوار بالایی */
+    .top-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px 10px;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-1);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      direction: rtl;
+    }
+
+    .step-dot {
+      width: 22px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: all 0.35s ease;
+      cursor: pointer;
+    }
+
+    .step-dot.passed {
+      background: rgba(52, 211, 153, 0.6);
+    }
+
+    .step-dot.active {
+      width: 38px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+
+    .slide-counter {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    /* محتوای اسلایدها */
+    .slides-stage {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 42px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide.center-layout {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    /* ستون متن */
+    .slide-content {
+      flex: 1.25;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slide.center-layout .slide-content {
+      flex: none;
+      max-width: 820px;
+      align-items: center;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, rgba(129, 140, 248, 0.25), rgba(56, 189, 248, 0.15));
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .slide-title {
+      font-size: clamp(1.45rem, 2.7vw, 2.35rem);
+      font-weight: 900;
+      line-height: 1.35;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .slide-desc {
+      font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+      color: var(--text-muted);
+      line-height: 1.8;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .points-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .point-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-right: 4px solid var(--accent-1);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: clamp(0.88rem, 1.15vw, 1.03rem);
+      line-height: 1.65;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateX(28px);
+    }
+
+    .point-card.highlight {
+      border-right-color: var(--accent-warn);
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.25);
+    }
+
+    .point-card.green {
+      border-right-color: var(--accent-3);
+    }
+
+    .point-icon {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent-1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .point-card.highlight .point-icon {
+      background: rgba(251, 191, 36, 0.22);
+      color: var(--accent-warn);
+    }
+
+    .point-card.green .point-icon {
+      background: rgba(52, 211, 153, 0.22);
+      color: var(--accent-3);
+    }
+
+    /* ستون تصویر موشن */
+    .slide-visual {
+      flex: 0.85;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      opacity: 0;
+      transform: scale(0.86);
+    }
+
+    .visual-box {
+      width: clamp(200px, 24vw, 320px);
+      height: clamp(200px, 24vw, 320px);
+      border-radius: 28px;
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.65));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), inset 0 0 30px rgba(56, 189, 248, 0.08);
+      position: relative;
+    }
+
+    .visual-box svg {
+      width: 68%;
+      height: 68%;
+      animation: gentleFloat 3.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-9px); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spin-slow {
+      transform-origin: center;
+      animation: spinSlow 14s linear infinite;
+    }
+
+    /* شبکه چرخه پایانی */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 920px;
+      margin-top: 6px;
+    }
+
+    .summary-chip {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(15px);
+    }
+
+    .summary-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #090d1a;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    /* انیمیشن ورود عناصر هنگام فعال شدن اسلاید */
+    .slide.active .stage-pill {
+      animation: fadeUp 0.55s ease forwards 0.1s;
+    }
+    .slide.active .slide-title {
+      animation: fadeUp 0.6s ease forwards 0.25s;
+    }
+    .slide.active .slide-desc {
+      animation: fadeUp 0.6s ease forwards 0.42s;
+    }
+    .slide.active .slide-visual {
+      animation: popIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.3s;
+    }
+    .slide.active .point-card:nth-child(1) { animation: slideInRight 0.55s ease forwards 0.6s; }
+    .slide.active .point-card:nth-child(2) { animation: slideInRight 0.55s ease forwards 0.9s; }
+    .slide.active .point-card:nth-child(3) { animation: slideInRight 0.55s ease forwards 1.2s; }
+
+    .slide.active .summary-chip:nth-child(1) { animation: fadeUp 0.4s ease forwards 0.45s; }
+    .slide.active .summary-chip:nth-child(2) { animation: fadeUp 0.4s ease forwards 0.58s; }
+    .slide.active .summary-chip:nth-child(3) { animation: fadeUp 0.4s ease forwards 0.71s; }
+    .slide.active .summary-chip:nth-child(4) { animation: fadeUp 0.4s ease forwards 0.84s; }
+    .slide.active .summary-chip:nth-child(5) { animation: fadeUp 0.4s ease forwards 0.97s; }
+    .slide.active .summary-chip:nth-child(6) { animation: fadeUp 0.4s ease forwards 1.1s; }
+    .slide.active .summary-chip:nth-child(7) { animation: fadeUp 0.4s ease forwards 1.23s; }
+    .slide.active .summary-chip:nth-child(8) { animation: fadeUp 0.4s ease forwards 1.36s; }
+    .slide.active .summary-chip:nth-child(9) { animation: fadeUp 0.4s ease forwards 1.49s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInRight {
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes popIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* نوار زیرنویس گویندگی و پیشرفت زمان */
+    .bottom-area {
+      position: relative;
+      z-index: 5;
+      padding: 0 28px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .subtitle-box {
+      background: rgba(9, 13, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-align: center;
+      font-size: clamp(0.84rem, 1.12vw, 0.98rem);
+      color: #f1f5f9;
+      line-height: 1.65;
+      transition: opacity 0.3s ease;
+    }
+
+    .subtitle-box.hidden {
+      display: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+
+    /* کنترل‌پنل بیرون استیج برای ضبط تمیز ویدئو */
+    .controls-bar {
+      width: min(96vw, 1140px);
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-1);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent-1), #0284c7);
+      border-color: transparent;
+      color: #090d1a;
+      font-weight: 800;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    select {
+      font-family: inherit;
+      background: #172042;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* واکنش‌گرا برای موبایل */
+    @media (max-width: 780px) {
+      .video-wrapper {
+        aspect-ratio: auto;
+        min-height: 78vh;
+      }
+      .slides-stage {
+        padding: 12px 18px;
+      }
+      .slide {
+        flex-direction: column-reverse;
+        gap: 16px;
+      }
+      .visual-box {
+        width: 145px;
+        height: 145px;
+        border-radius: 20px;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .step-dots {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="video-wrapper" id="videoStage">
+    <!-- پس‌زمینه متحرک -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- نوار بالایی -->
+    <div class="top-bar">
+      <div class="brand-badge">
+        <span>🎓</span>
+        <span>پژوهش مشارکتی معلمان | درس‌پژوهی</span>
+      </div>
+      <div class="step-dots" id="stepDots"></div>
+      <div class="slide-counter" id="slideCounter">۱ از ۱۱</div>
+    </div>
+
+    <!-- صحنه اسلایدها -->
+    <div class="slides-stage" id="slidesStage">
+
+      <!-- اسلاید 1: مقدمه -->
+      <div class="slide active" data-duration="9000" data-subtitle="آیا می‌دانید چطور می‌توان کیفیت تدریس را به شکل پایدار ارتقا داد؟ پاسخ در «درس‌پژوهی» است؛ یک پژوهش مشارکتی که معلمان در آن با هم‌فکری، درس را طراحی، اجرا و اصلاح می‌کنند.">
+        <div class="slide-content">
+          <div class="stage-pill">✨ مقدمه</div>
+          <h1 class="slide-title">درس‌پژوهی؛ از تجربه فردی تا خرد جمعی</h1>
+          <p class="slide-desc">فرآیندی علمی و تیمی که در آن معلمان به جای کارِ جزیره‌ای، با همکاری هم بهترین مسیر یادگیری را برای دانش‌آموزان می‌سازند.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">✓</span> تمرکز اصلی بر بهبود یادگیری واقعی دانش‌آموزان</div>
+            <div class="point-card green"><span class="point-icon">✓</span> رشد حرفه‌ای مستمر معلمان در دل کلاس درس</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="46" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="8 6" class="spin-slow"/>
+              <circle cx="60" cy="34" r="11" fill="#38bdf8" opacity="0.9"/>
+              <circle cx="36" cy="74" r="11" fill="#818cf8" opacity="0.9"/>
+              <circle cx="84" cy="74" r="11" fill="#34d399" opacity="0.9"/>
+              <path d="M60 45 L42 65 M60 45 L78 65 M47 74 L73 74" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 2: گام 1 -->
+      <div class="slide" data-duration="10000" data-subtitle="گام اول، مسأله‌یابی و تشکیل تیم است. چند معلم دور هم جمع می‌شوند و بررسی می‌کنند دانش‌آموزان در درک کدام مبحث درسی بیشترین چالش را دارند.">
+        <div class="slide-content">
+          <div class="stage-pill">گام اول از ۹</div>
+          <h2 class="slide-title">تشکیل تیم و مسأله‌یابی (انتخاب موضوع)</h2>
+          <p class="slide-desc">شروع فرآیند با شناسایی یک چالش واقعی از درون کلاس درس و تشکیل یک تیم همکار و هم‌اندیش.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> شناسایی مفاهیمی که دانش‌آموزان در آن دچار کژفهمی یا مشکل هستند</div>
+            <div class="point-card"><span class="point-icon">۲</span> انتخاب یک موضوع مشخص و اولویت‌دار برای پژوهش تیمی</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <rect x="24" y="24" width="54" height="68" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="3"/>
+              <line x1="34" y1="42" x2="66" y2="42" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+              <line x1="34" y1="54" x2="60" y2="54" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+              <line x1="34" y1="66" x2="54" y2="66" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="76" cy="72" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
+              <line x1="89" y1="85" x2="102" y2="98" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+              <text x="72" y="78" fill="#fbbf24" font-size="18" font-weight="bold">؟</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 3: گام 2 -->
+      <div class="slide" data-duration="10000" data-subtitle="در گام دوم، اهداف دقیق و زمان‌بندی مشخص می‌شود و نقش هر عضو تیم یعنی مجری، دبیر، ناظر یادگیری و فیلم‌بردار تعیین می‌گردد.">
+        <div class="slide-content">
+          <div class="stage-pill">گام دوم از ۹</div>
+          <h2 class="slide-title">تعیین اهداف و برنامه‌ریزی</h2>
+          <p class="slide-desc">تنظیم نقشه راه تیم و تقسیم مسئولیت‌های شفاف پیش از ورود به طراحی درس.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> تبیین اهداف کوتاه‌مدت و بلندمدت یادگیری دانش‌آموزان</div>
+            <div class="point-card"><span class="point-icon">۲</span> تقسیم نقش‌ها: معلم مجری، دبیر تیم، فیلم‌بردار و ناظران مشاهده</div>
+            <div class="point-card green"><span class="point-icon">۳</span> تعیین تقویم جلسات و زمان اجرای تدریس‌ها</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="38" stroke="#818cf8" stroke-width="3"/>
+              <circle cx="60" cy="60" r="24" stroke="#38bdf8" stroke-width="3"/>
+              <circle cx="60" cy="60" r="10" fill="#34d399"/>
+              <path d="M88 32 L64 56" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="94,26 83,29 91,37" fill="#fbbf24"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 4: گام 3 -->
+      <div class="slide" data-duration="10500" data-subtitle="گام سوم، تدوین طرح درس مشارکتی است. اعضای تیم با استفاده از خرد جمعی و روش‌های فعال تدریس، قدم‌به‌قدم درس و پرسش‌ها را با هم طراحی می‌کنند.">
+        <div class="slide-content">
+          <div class="stage-pill">گام سوم از ۹</div>
+          <h2 class="slide-title">تدوین طرح درس مشارکتی</h2>
+          <p class="slide-desc">اینجا طرح درس متعلق به یک نفر نیست؛ بلکه حاصل هم‌افزایی دانش و تجربه تمام اعضای تیم است.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> استفاده از روش‌های فعال تدریس و پیش‌بینی پاسخ‌های دانش‌آموزان</div>
+            <div class="point-card"><span class="point-icon">۲</span> طراحی سؤالات چالشی، فعالیت‌های گروهی و رسانه‌های آموزشی</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <rect x="22" y="22" width="76" height="76" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+              <rect x="32" y="34" width="24" height="20" rx="4" fill="#fbbf24" opacity="0.9"/>
+              <rect x="64" y="34" width="24" height="20" rx="4" fill="#34d399" opacity="0.9"/>
+              <rect x="32" y="62" width="56" height="22" rx="4" fill="#818cf8" opacity="0.85"/>
+              <line x1="40" y1="73" x2="78" y2="73" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 5: گام 4 -->
+      <div class="slide" data-duration="10500" data-subtitle="در گام چهارم، اجرای تدریس اول انجام می‌شود. یکی از معلمان تدریس می‌کند و سایر همکاران در عقب کلاس با دقت یادگیری دانش‌آموزان را مشاهده و فیلم‌برداری می‌کنند.">
+        <div class="slide-content">
+          <div class="stage-pill">گام چهارم از ۹</div>
+          <h2 class="slide-title">اجرای تدریس اول و مشاهده دقیق</h2>
+          <p class="slide-desc">طرح درس مشترک به میدان عمل می‌آید تا واکنش‌های واقعی دانش‌آموزان رصد شود.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> اجرای طرح درس توسط معلم منتخب گروه در کلاس اول</div>
+            <div class="point-card"><span class="point-icon">۲</span> حضور سایر اعضا در انتهای کلاس بدون مداخله در جریان تدریس</div>
+            <div class="point-card green"><span class="point-icon">۳</span> فیلم‌برداری و ثبت دقیق مشارکت، ابهامات و درک دانش‌آموزان</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <rect x="20" y="24" width="80" height="44" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="3"/>
+              <line x1="34" y1="40" x2="74" y2="40" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/>
+              <line x1="34" y1="52" x2="58" y2="52" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="60" cy="88" rx="26" ry="12" stroke="#38bdf8" stroke-width="3" fill="#0f172a"/>
+              <circle cx="60" cy="88" r="6" fill="#38bdf8"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 6: گام 5 -->
+      <div class="slide" data-duration="11000" data-subtitle="گام پنجم، نقد و بررسی تدریس اول است. یادمان باشد: در درس‌پژوهی تمرکز نقد بر «خودِ طرح درس» است نه «شخص معلم»؛ چون درس محصول مشترک کل گروه است.">
+        <div class="slide-content">
+          <div class="stage-pill">گام پنجم از ۹</div>
+          <h2 class="slide-title">نقد، بررسی و بازاندیشی تدریس اول</h2>
+          <p class="slide-desc">نشست صمیمی و تخصصی تیم برای تحلیل داده‌های مشاهده و فیلم تدریس بلافاصله پس از اجرا.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> بیان تجربه معلم مجری در ابتدا و سپس ارائه مشاهدات همکاران</div>
+            <div class="point-card highlight"><span class="point-icon">★</span> اصل طلایی: نقدِ «طرح درس و یادگیری»، نه نقدِ «شخص معلم»!</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <rect x="18" y="26" width="54" height="36" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+              <rect x="48" y="58" width="54" height="36" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
+              <line x1="28" y1="40" x2="60" y2="40" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="28" y1="50" x2="50" y2="50" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="58" y1="72" x2="90" y2="72" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+              <line x1="58" y1="82" x2="80" y2="82" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 7: گام 6 -->
+      <div class="slide" data-duration="9500" data-subtitle="در گام ششم، بازنگری و اصلاح انجام می‌شود. بر اساس یافته‌های جلسه نقد، روش تدریس، فعالیت‌ها یا پرسش‌های طرح درس ویرایش می‌شوند تا اشکالات برطرف شود.">
+        <div class="slide-content">
+          <div class="stage-pill">گام ششم از ۹</div>
+          <h2 class="slide-title">بازنگری و اصلاح طرح درس</h2>
+          <p class="slide-desc">تبدیل بازخوردها و شواهد کلاس اول به تغییرات دقیق و هوشمندانه در نسخه دوم طرح درس.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> رفع گلوگاه‌های یادگیری و جایگزینی فعالیت‌های اثربخش‌تر</div>
+            <div class="point-card green"><span class="point-icon">۲</span> تنظیم مجدد زمان‌بندی مراحل تدریس و ابزارهای کمک‌آموزشی</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <rect x="26" y="22" width="56" height="74" rx="8" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/>
+              <path d="M36 44 L42 50 L54 38" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="36" y1="64" x2="70" y2="64" stroke="#818cf8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M74 84 L96 42 L104 46 L82 88 L72 92 Z" fill="#fbbf24"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 8: گام 7 -->
+      <div class="slide" data-duration="10000" data-subtitle="حالا نوبت به گام هفتم یعنی اجرای دوم می‌رسد. طرح درس اصلاح‌شده ترجیحاً در کلاسی متفاوت و توسط معلمی دیگر از گروه اجرا می‌شود تا میزان بهبود سنجیده شود.">
+        <div class="slide-content">
+          <div class="stage-pill">گام هفتم از ۹</div>
+          <h2 class="slide-title">اجرای تدریس دوم (طرح درس اصلاح‌شده)</h2>
+          <p class="slide-desc">آزمون عملی نسخه ارتقایافته در محیطی تازه برای اطمینان از کارآمدی اصلاحات.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> تدریس مجدد، ترجیحاً در یک کلاس دیگر و توسط معلمی دیگر از تیم</div>
+            <div class="point-card green"><span class="point-icon">۲</span> مشاهده دوباره توسط گروه با تمرکز بر بخش‌های اصلاح‌شده</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <path d="M88 54 A30 30 0 1 0 90 68" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+              <polygon points="94,42 93,58 78,52" fill="#34d399"/>
+              <text x="51" y="70" fill="#f8fafc" font-size="28" font-weight="900">۲</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 9: گام 8 -->
+      <div class="slide" data-duration="10000" data-subtitle="در گام هشتم، ارزشیابی تکوینی و پایانی انجام می‌شود. تیم با مقایسه نتایج دو اجرا، میزان اثربخشی درس‌پژوهی بر یادگیری دانش‌آموزان و رشد حرفه‌ای معلمان را بررسی می‌کند.">
+        <div class="slide-content">
+          <div class="stage-pill">گام هشتم از ۹</div>
+          <h2 class="slide-title">ارزشیابی و بازاندیشی نهایی</h2>
+          <p class="slide-desc">سنجش دقیق میزان تحقق اهداف آموزشی و مقایسه داده‌های دو اجرا.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> بررسی شواهد یادگیری و ارزشیابی تکوینی و پایانی دانش‌آموزان</div>
+            <div class="point-card green"><span class="point-icon">۲</span> جمع‌بندی دستاوردهای علمی و تجربی برای اعضای تیم</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <rect x="24" y="68" width="16" height="28" rx="4" fill="#818cf8"/>
+              <rect x="52" y="50" width="16" height="46" rx="4" fill="#38bdf8"/>
+              <rect x="80" y="30" width="16" height="66" rx="4" fill="#34d399"/>
+              <path d="M28 54 L58 36 L88 20" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 10: گام 9 -->
+      <div class="slide" data-duration="10000" data-subtitle="و سرانجام گام نهم؛ مستندسازی و اشتراک‌گذاری نتایج. گزارش نهایی همراه با عکس و فیلم تدوین می‌شود تا تجربه ارزشمند شما در اختیار سایر معلمان و مدارس قرار گیرد.">
+        <div class="slide-content">
+          <div class="stage-pill">گام نهم از ۹</div>
+          <h2 class="slide-title">مستندسازی و اشتراک‌گذاری نتایج</h2>
+          <p class="slide-desc">تبدیل تجربه زیسته کلاس به یک دانشِ مکتوب و ماندگار برای همه معلمان.</p>
+          <div class="points-list">
+            <div class="point-card"><span class="point-icon">۱</span> تدوین گزارش علمی نهایی به همراه طرح درس اصلاح‌شده و مستندات</div>
+            <div class="point-card green"><span class="point-icon">۲</span> ارائه در جلسات هم‌اندیشی و شبکه‌های یادگیری معلمان</div>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="visual-box">
+            <svg viewBox="0 0 120 120" fill="none">
+              <circle cx="32" cy="60" r="11" fill="#38bdf8"/>
+              <circle cx="86" cy="34" r="11" fill="#34d399"/>
+              <circle cx="86" cy="86" r="11" fill="#fbbf24"/>
+              <line x1="42" y1="55" x2="76" y2="39" stroke="#f8fafc" stroke-width="3.5"/>
+              <line x1="42" y1="65" x2="76" y2="81" stroke="#f8fafc" stroke-width="3.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- اسلاید 11: جمع‌بندی -->
+      <div class="slide center-layout" data-duration="11000" data-subtitle="درس‌پژوهی یک چرخه یادگیری مداوم است؛ با هم می‌اندیشیم، با هم می‌آموزیم و با هم آینده‌ای روشن‌تر برای دانش‌آموزان می‌سازیم.">
+        <div class="slide-content">
+          <div class="stage-pill">🏆 جمع‌بندی چرخه درس‌پژوهی</div>
+          <h2 class="slide-title">۹ گام طلایی در یک نگاه</h2>
+          <div class="summary-grid">
+            <div class="summary-chip"><span class="summary-num">۱</span> تشکیل تیم و مسأله‌یابی</div>
+            <div class="summary-chip"><span class="summary-num">۲</span> اهداف و برنامه‌ریزی</div>
+            <div class="summary-chip"><span class="summary-num">۳</span> طرح درس مشارکتی</div>
+            <div class="summary-chip"><span class="summary-num">۴</span> اجرای اول و مشاهده</div>
+            <div class="summary-chip"><span class="summary-num">۵</span> نقدِ درس (نه معلم!)</div>
+            <div class="summary-chip"><span class="summary-num">۶</span> بازنگری و اصلاح</div>
+            <div class="summary-chip"><span class="summary-num">۷</span> اجرای تدریس دوم</div>
+            <div class="summary-chip"><span class="summary-num">۸</span> ارزشیابی نهایی</div>
+            <div class="summary-chip"><span class="summary-num">۹</span> مستندسازی و اشتراک</div>
+          </div>
+          <p class="slide-desc" style="margin-top: 8px; color: #7dd3fc; font-weight: 700;">«درس‌پژوهی؛ یادگیری مداوم برای ساختن فردایی بهتر»</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- نوار زیرنویس و پیشرفت -->
+    <div class="bottom-area">
+      <div class="subtitle-box" id="subtitleBox"></div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- کنترل‌پنل -->
+  <div class="controls-bar" id="controlsBar">
+    <div class="btn-group">
+      <button class="primary" id="playPauseBtn">▶ پخش خودکار</button>
+      <button id="prevBtn">⏮ قبلی</button>
+      <button id="nextBtn">⏭ بعدی</button>
+      <button id="restartBtn">🔄 از ابتدا</button>
+    </div>
+
+    <div class="btn-group">
+      <select id="speedSelect" title="سرعت پخش">
+        <option value="0.75">سرعت: ۰.۷۵x (آهسته‌تر)</option>
+        <option value="1" selected>سرعت: ۱x (عادی)</option>
+        <option value="1.35">سرعت: ۱.۳۵x (سریع‌تر)</option>
+      </select>
+      <button id="toggleSubBtn">💬 زیرنویس: روشن</button>
+      <button id="fullscreenBtn">⛶ تمام‌صفحه</button>
+    </div>
+
+    <div class="hint-text">نکته: برای تبدیل به فیلم، «تمام‌صفحه» و «پخش خودکار» را بزنید و با Win+Alt+R (یا ضبط صفحه گوشی) ضبط کنید.</div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const stepDotsContainer = document.getElementById('stepDots');
+    const slideCounter = document.getElementById('slideCounter');
+    const subtitleBox = document.getElementById('subtitleBox');
+    const progressFill = document.getElementById('progressFill');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const speedSelect = document.getElementById('speedSelect');
+    const toggleSubBtn = document.getElementById('toggleSubBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const videoStage = document.getElementById('videoStage');
+
+    let currentIndex = 0;
+    let isPlaying = false;
+    let speedMultiplier = 1;
+    let elapsed = 0;
+    let lastTick = null;
+    let rafId = null;
+
+    const toPersianDigits = (n) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+    // ساخت نقاط بالای صفحه
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.className = 'step-dot';
+      dot.title = `اسلاید ${idx + 1}`;
+      dot.addEventListener('click', () => {
+        goToSlide(idx);
+      });
+      stepDotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(document.querySelectorAll('.step-dot'));
+
+    function renderSlide(index) {
+      slides.forEach((s, i) => {
+        s.classList.remove('active');
+        if (i === index) {
+          // بازنشانی انیمیشن‌های CSS
+          void s.offsetWidth;
+          s.classList.add('active');
+        }
+      });
+
+      dots.forEach((d, i) => {
+        d.classList.remove('active', 'passed');
+        if (i < index) d.classList.add('passed');
+        if (i === index) d.classList.add('active');
+      });
+
+      slideCounter.textContent = `${toPersianDigits(index + 1)} از ${toPersianDigits(slides.length)}`;
+      subtitleBox.textContent = slides[index].dataset.subtitle || '';
+      elapsed = 0;
+      progressFill.style.width = '0%';
+    }
+
+    function goToSlide(index) {
+      currentIndex = (index + slides.length) % slides.length;
+      renderSlide(currentIndex);
+    }
+
+    function tick(timestamp) {
+      if (!isPlaying) return;
+      if (!lastTick) lastTick = timestamp;
+      const delta = timestamp - lastTick;
+      lastTick = timestamp;
+
+      const baseDuration = Number(slides[currentIndex].dataset.duration) || 9500;
+      const effectiveDuration = baseDuration / speedMultiplier;
+      elapsed += delta;
+
+      const pct = Math.min(100, (elapsed / effectiveDuration) * 100);
+      progressFill.style.width = pct + '%';
+
+      if (elapsed >= effectiveDuration) {
+        if (currentIndex < slides.length - 1) {
+          goToSlide(currentIndex + 1);
+        } else {
+          // پایان ویدئو
+          pause();
+          progressFill.style.width = '100%';
+          return;
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function play() {
+      if (currentIndex === slides.length - 1 && elapsed >= (Number(slides[currentIndex].dataset.duration) / speedMultiplier)) {
+        goToSlide(0);
+      }
+      isPlaying = true;
+      lastTick = null;
+      playPauseBtn.textContent = '⏸ مکث';
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function pause() {
+      isPlaying = false;
+      lastTick = null;
+      playPauseBtn.textContent = '▶ پخش خودکار';
+      if (rafId) cancelAnimationFrame(rafId);
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      if (isPlaying) pause();
+      else play();
+    });
+
+    prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+    restartBtn.addEventListener('click', () => {
+      goToSlide(0);
+      play();
+    });
+
+    speedSelect.addEventListener('change', (e) => {
+      speedMultiplier = Number(e.target.value);
+    });
+
+    toggleSubBtn.addEventListener('click', () => {
+      const hidden = subtitleBox.classList.toggle('hidden');
+      toggleSubBtn.textContent = hidden ? '💬 زیرنویس: خاموش' : '💬 زیرنویس: روشن';
+    });
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        videoStage.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // کنترل با کیبورد
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        isPlaying ? pause() : play();
+      } else if (e.code === 'ArrowLeft') {
+        goToSlide(currentIndex + 1);
+      } else if (e.code === 'ArrowRight') {
+        goToSlide(currentIndex - 1);
+      }
+    });
+
+    renderSlide(0);
+  </script>
+</body>
+</html>
